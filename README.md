@@ -72,6 +72,15 @@ For Gaea's Mesh profile (MES Mesh 0.1, GPP-1 §3.3.4):
   the two, since a companion runs before the model and never beside it. HairDeck's lane (2.9 + 2.6 GB) with BiRefNet
   (0.9 + 7.2 GB) then declares 3.8 + 7.2 GB.
 
+### On mlx-engine-swift 0.80.0 (0.15.0)
+
+The kit is on mlx-engine-swift 0.80.0 (contract 1.65.0: optional word and phoneme timings on TTS). Nothing in the kit's
+own API changes. A plugin built on it needs Gaea 1.9.0, the first Gaea on that engine; pin the engine exactly.
+
+For MES `image.locate` (Image §3.4, Gaea 1.9.0) a plugin needs nothing new from the kit: the operation's `boxes` output
+is a value, `RunResult(outputs: [.value("boxes", .array(boxes))])`, each box `{x, y, width, height, label?, score?}` in
+shares of the upright picture. Gaea sends the picture upright, and MESKit clips, sorts and cuts the list to `count`.
+
 ### The engine release a plugin states (0.14.1)
 
 A plugin's manifest and `hello` name the mlx-engine-swift release beside its contract. From 0.14.1 the kit reads both

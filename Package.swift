@@ -20,7 +20,7 @@ let package = Package(
         .executable(name: "gaea-plugin-check", targets: ["gaea-plugin-check"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/xocialize/mlx-engine-swift.git", from: "0.79.0"), // typed imageTo3D cameras, contract 1.64.0 (Pixal3D, Gaea AB-A-0286); 0.74.1 on carries the mlx-swift leak fix (AB-D-0208)
+        .package(url: "https://github.com/xocialize/mlx-engine-swift.git", from: "0.80.0"), // contract 1.65.0 (speech timings; mlx-locate-swift needs this release, Gaea AB-T-0483); 0.79.0 brought typed imageTo3D cameras (Pixal3D, Gaea AB-A-0286); 0.74.1 on carries the mlx-swift leak fix (AB-D-0208)
     ],
     targets: [
         .target(

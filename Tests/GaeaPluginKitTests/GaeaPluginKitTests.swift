@@ -28,7 +28,7 @@ struct ManifestTests {
         // The engine release and contract are the linked MLXToolKit's own, not constants of the kit (0.14.1).
         #expect(manifest.engine == PluginManifest.EngineRef(version: MLXEngineRelease.version, contract: MLXEngineRelease.contract))
         #expect(GaeaPluginKitInfo.engineVersion == MLXEngineRelease.version && MLXEngineRelease.version.split(separator: ".").count == 3)
-        #expect(GaeaPluginKitInfo.engineContract == "1.64.0")
+        #expect(GaeaPluginKitInfo.engineContract == MLXEngineRelease.contract)
     }
 
     /// A plugin is signed by its author's team (Gaea holds a new team's release for the operator, AB-T-0411): any

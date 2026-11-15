@@ -5,7 +5,7 @@ import MLXToolKit
 /// The versions this kit build writes into hello and the manifest.
 public enum GaeaPluginKitInfo {
     /// This kit's version (`hello.kit.version`).
-    public static let version = "0.14.1"
+    public static let version = "0.15.0"
     /// The mlx-engine-swift release the plugin linked, read from the linked MLXToolKit itself
     /// (`MLXEngineRelease`, from engine 0.76.0), as the contract below is. Up to kit 0.14.0 this was a
     /// constant in the kit, which stated the wrong release whenever a plugin resolved another one
