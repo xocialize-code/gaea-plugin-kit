@@ -72,6 +72,13 @@ For Gaea's Mesh profile (MES Mesh 0.1, GPP-1 §3.3.4):
   the two, since a companion runs before the model and never beside it. HairDeck's lane (2.9 + 2.6 GB) with BiRefNet
   (0.9 + 7.2 GB) then declares 3.8 + 7.2 GB.
 
+### Cameras on image to 3D (0.14.0)
+
+The kit is on mlx-engine-swift 0.79.0 (contract 1.64.0), whose `ImageTo3DRequest` takes typed cameras (`cameras`,
+`frame`) for packages that declare them (`ImageTo3DControls`: Pixal3D). A plugin's operation builds the request itself,
+so nothing in the kit changes: build `ImageTo3DRequest(image:mode:cameras:)` in a `perform` operation and read
+`ImageTo3DResponse.camera` for the report. A plugin built on this kit says engine 0.79.0 in its manifest and `hello`.
+
 ### A part made to fit a body (0.13.0)
 
 For `mesh.generate_part` (GPP-1 §3.3.4; Gaea AB-T-0482), on mlx-engine-swift 0.78.0's `characterPart` capability
