@@ -5,10 +5,12 @@ import MLXToolKit
 /// The versions this kit build writes into hello and the manifest.
 public enum GaeaPluginKitInfo {
     /// This kit's version (`hello.kit.version`).
-    public static let version = "0.14.0"
-    /// The mlx-engine-swift release the kit is built and tested against. SwiftPM may resolve a later
-    /// 0.x patch; the contract below is read from the linked MLXToolKit itself.
-    public static let engineVersion = "0.79.0"
+    public static let version = "0.14.1"
+    /// The mlx-engine-swift release the plugin linked, read from the linked MLXToolKit itself
+    /// (`MLXEngineRelease`, from engine 0.76.0), as the contract below is. Up to kit 0.14.0 this was a
+    /// constant in the kit, which stated the wrong release whenever a plugin resolved another one
+    /// (SAM-Audio 0.1.0 said 0.74.1 beside contract 1.62.0; Gaea AB-T-0473).
+    public static var engineVersion: String { MLXEngineRelease.version }
     /// The engine contract the linked MLXToolKit defines.
     public static var engineContract: String {
         let v = ContractVersion.current

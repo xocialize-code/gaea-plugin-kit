@@ -72,6 +72,13 @@ For Gaea's Mesh profile (MES Mesh 0.1, GPP-1 §3.3.4):
   the two, since a companion runs before the model and never beside it. HairDeck's lane (2.9 + 2.6 GB) with BiRefNet
   (0.9 + 7.2 GB) then declares 3.8 + 7.2 GB.
 
+### The engine release a plugin states (0.14.1)
+
+A plugin's manifest and `hello` name the mlx-engine-swift release beside its contract. From 0.14.1 the kit reads both
+from the linked MLXToolKit (`MLXEngineRelease`), so they are the release the plugin resolved. Before, the release was a
+constant in the kit, and a plugin that resolved another engine stated the wrong one. Nothing changes in a plugin's
+code. Pin the engine exactly all the same: Gaea decodes a manifest only on the contract it was built for.
+
 ### Cameras on image to 3D (0.14.0)
 
 The kit is on mlx-engine-swift 0.79.0 (contract 1.64.0), whose `ImageTo3DRequest` takes typed cameras (`cameras`,

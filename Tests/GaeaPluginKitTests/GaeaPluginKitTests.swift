@@ -25,7 +25,9 @@ struct ManifestTests {
         var definition = demoDefinition()
         definition.declaresEngine = true
         let manifest = try definition.manifest()
-        #expect(manifest.engine == PluginManifest.EngineRef(version: "0.79.0", contract: "1.64.0"))
+        // The engine release and contract are the linked MLXToolKit's own, not constants of the kit (0.14.1).
+        #expect(manifest.engine == PluginManifest.EngineRef(version: MLXEngineRelease.version, contract: MLXEngineRelease.contract))
+        #expect(GaeaPluginKitInfo.engineVersion == MLXEngineRelease.version && MLXEngineRelease.version.split(separator: ".").count == 3)
         #expect(GaeaPluginKitInfo.engineContract == "1.64.0")
     }
 
