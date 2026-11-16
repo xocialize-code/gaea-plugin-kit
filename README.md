@@ -72,6 +72,14 @@ For Gaea's Mesh profile (MES Mesh 0.1, GPP-1 §3.3.4):
   the two, since a companion runs before the model and never beside it. HairDeck's lane (2.9 + 2.6 GB) with BiRefNet
   (0.9 + 7.2 GB) then declares 3.8 + 7.2 GB.
 
+### A prompt profile's text-only tasks (0.16.0)
+
+A prompt-enhance helper's profile facts (`PluginManifest.PromptProfile`, GPP-1 §4.4) gain `textOnlyTasks`
+(`text_only_tasks` in the manifest): the tasks the profile rewrites from the words alone, though the task has pictures.
+Fibo 2.0's edit instructions are the first. Gaea sends an `imageEdit` instruction to the helper only when the profile
+lists it here; otherwise the instruction goes as typed (`needs_vision`). The field is optional, so manifests without it
+read as before. The kit is still on mlx-engine-swift 0.80.0.
+
 ### On mlx-engine-swift 0.80.0 (0.15.0)
 
 The kit is on mlx-engine-swift 0.80.0 (contract 1.65.0: optional word and phoneme timings on TTS). Nothing in the kit's

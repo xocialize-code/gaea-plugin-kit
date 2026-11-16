@@ -306,20 +306,24 @@ public struct PluginManifest: Codable, Sendable {
         public var passThroughStructured: Bool
         /// Under `recommended`, a prompt this many words long or longer goes as typed.
         public var detailedAtWords: Int?
+        /// The tasks (of `tasks`) it rewrites from the words alone, though the task has pictures: an edit instruction
+        /// rewritten without seeing the image (Fibo 2.0's). Without it an `imageEdit` instruction goes as typed.
+        public var textOnlyTasks: [String]?
 
         enum CodingKeys: String, CodingKey {
             case id, version, title, models, policy, tasks, structured, large
             case suggestsSize = "suggests_size", laysOutCanvas = "lays_out_canvas"
             case passThroughStructured = "pass_through_structured", detailedAtWords = "detailed_at_words"
+            case textOnlyTasks = "text_only_tasks"
         }
 
         public init(id: String, version: Int, title: String, models: [String], policy: Policy, tasks: [String],
                     structured: Bool, suggestsSize: Bool, laysOutCanvas: Bool, large: Bool, passThroughStructured: Bool,
-                    detailedAtWords: Int?) {
+                    detailedAtWords: Int?, textOnlyTasks: [String]? = nil) {
             self.id = id; self.version = version; self.title = title; self.models = models; self.policy = policy
             self.tasks = tasks; self.structured = structured; self.suggestsSize = suggestsSize
             self.laysOutCanvas = laysOutCanvas; self.large = large; self.passThroughStructured = passThroughStructured
-            self.detailedAtWords = detailedAtWords
+            self.detailedAtWords = detailedAtWords; self.textOnlyTasks = textOnlyTasks
         }
     }
 

@@ -19,4 +19,18 @@ struct OfferTests {
         let json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(offer)) as? [String: Any])
         #expect(json["supports"] == nil)
     }
+
+    @Test func promptProfileTextOnlyTasks() throws {
+        let profile = PluginManifest.PromptProfile(
+            id: "fibo2", version: 1, title: "Fibo 2.0", models: ["fibo-2-dev"], policy: .recommended,
+            tasks: ["imageEdit", "textToImage"], structured: true, suggestsSize: false, laysOutCanvas: false, large: true,
+            passThroughStructured: true, detailedAtWords: nil, textOnlyTasks: ["imageEdit"])
+        let json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(profile)) as? [String: Any])
+        #expect(json["text_only_tasks"] as? [String] == ["imageEdit"])
+        #expect(try JSONDecoder().decode(PluginManifest.PromptProfile.self, from: JSONEncoder().encode(profile)) == profile)
+        // A manifest written before 0.16.0 has no such key and still decodes.
+        var older = json; older["text_only_tasks"] = nil
+        let back = try JSONDecoder().decode(PluginManifest.PromptProfile.self, from: JSONSerialization.data(withJSONObject: older))
+        #expect(back.textOnlyTasks == nil && back.tasks == profile.tasks)
+    }
 }
