@@ -17,15 +17,85 @@ public final class GPPConnection: @unchecked Sendable {
     /// stdout, kept for GPP alone: the process's stdout is moved to a private descriptor that only this connection
     /// writes, and file descriptor 1 is pointed at stderr. So a library that `print`s (MLXServeCore's weight prewarmer
     /// does) lands in the worker's log instead of in the middle of the protocol. Call it once, before anything prints.
-    public static func standardOutput() -> GPPConnection {
+    ///
+    /// A host that has gone (killed, or crashed, while macOS held this worker's launch) can't read the lines, so the
+    /// first write that finds the pipe broken calls `onHostGone` (by default: one line to stderr, then exit 0) instead of
+    /// raising. `FileHandle.write(_:)` raised an Objective-C exception there, and the worker aborted with a crash report.
+    public static func standardOutput(onHostGone: @escaping @Sendable (String) -> Void = GPPConnection.exitQuietly)
+        -> GPPConnection {
         fflush(stdout)
+        _ = fcntl(STDERR_FILENO, F_SETNOSIGPIPE, 1)  // the log's pipe goes to the same host
         let gpp = dup(STDOUT_FILENO)
         guard gpp >= 0, dup2(STDERR_FILENO, STDOUT_FILENO) >= 0 else {
-            let out = FileHandle.standardOutput
-            return GPPConnection { out.write($0) }
+            return descriptor(STDOUT_FILENO, onHostGone: onHostGone)
         }
-        let out = FileHandle(fileDescriptor: gpp, closeOnDealloc: false)
-        return GPPConnection { out.write($0) }
+        return descriptor(gpp, onHostGone: onHostGone)
+    }
+
+    /// A connection that writes each line to `fd` with `write(2)`. When the reader has gone (`EPIPE`, or the descriptor
+    /// is closed) it calls `onHostGone` once, with the reason, and drops every line after; it never raises, and the
+    /// descriptor is set not to send SIGPIPE whatever the process's own disposition.
+    public static func descriptor(_ fd: Int32, onHostGone: @escaping @Sendable (String) -> Void) -> GPPConnection {
+        if fd >= 0 { _ = fcntl(fd, F_SETNOSIGPIPE, 1) }
+        let gone = Latch()
+        return GPPConnection { data in
+            guard !gone.isSet else { return }
+            let error = writeAll(fd, data)
+            guard error != 0 else { return }
+            if hostGoneErrors.contains(error) {
+                if gone.set() { onHostGone("the host stopped reading (\(String(cString: strerror(error))))") }
+            } else {
+                log("could not write a GPP line: \(String(cString: strerror(error)))")
+            }
+        }
+    }
+
+    /// What `standardOutput()` does when the host has gone: there is nobody left to report to, so say so in the log
+    /// and exit 0, which leaves no crash report.
+    public static let exitQuietly: @Sendable (String) -> Void = { reason in
+        log("\(reason); exiting")
+        exit(0)
+    }
+
+    static let hostGoneErrors: Set<Int32> = [EPIPE, EBADF, ECONNRESET, ENOTCONN]
+
+    /// Write all of `data` to `fd`, retrying interrupted and partial writes. 0, else the errno that stopped it.
+    static func writeAll(_ fd: Int32, _ data: Data) -> Int32 {
+        data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) -> Int32 in
+            guard var p = buffer.baseAddress else { return 0 }
+            var left = buffer.count
+            while left > 0 {
+                let n = Darwin.write(fd, p, left)
+                if n >= 0 {
+                    p += n
+                    left -= n
+                    continue
+                }
+                let error = errno
+                if error == EINTR { continue }
+                if error == EAGAIN {
+                    var poller = pollfd(fd: fd, events: Int16(POLLOUT), revents: 0)
+                    _ = poll(&poller, 1, 1000)
+                    continue
+                }
+                return error
+            }
+            return 0
+        }
+    }
+
+    /// Set once, by whoever gets there first.
+    private final class Latch: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = false
+        var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+        /// True for the call that set it.
+        func set() -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            if value { return false }
+            value = true
+            return true
+        }
     }
 
     private static let encoder: JSONEncoder = {
@@ -77,9 +147,10 @@ public final class GPPConnection: @unchecked Sendable {
     }
 }
 
-/// Log to stderr, which Gaea keeps in the plugin's log.
+/// Log to stderr, which Gaea keeps in the plugin's log. Best effort: stderr is a pipe to the host too, and a host that
+/// has gone must not turn a log line into an exception (`FileHandle.write(_:)` raises on a broken pipe).
 public func log(_ message: String) {
-    FileHandle.standardError.write(Data("[gaea-plugin] \(message)\n".utf8))
+    _ = GPPConnection.writeAll(STDERR_FILENO, Data("[gaea-plugin] \(message)\n".utf8))
 }
 
 /// The plugin's own namespaced store in `gaea.sqlite`, reached through the host (GPP-1 §3.6). The

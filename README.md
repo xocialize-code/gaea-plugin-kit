@@ -72,6 +72,18 @@ For Gaea's Mesh profile (MES Mesh 0.1, GPP-1 §3.3.4):
   the two, since a companion runs before the model and never beside it. HairDeck's lane (2.9 + 2.6 GB) with BiRefNet
   (0.9 + 7.2 GB) then declares 3.8 + 7.2 GB.
 
+### A worker whose host has gone exits quietly (0.16.1)
+
+A worker that outlives its host no longer aborts. On 2026-12-07 macOS released a gaea-demo-worker 0.6.1 from a long held
+launch after its Gaea had been killed; its first line, `hello`, found the pipe broken, `FileHandle.write(_:)` raised an
+Objective-C exception, and the worker aborted (SIGABRT) with a crash report. The kit now writes GPP lines with
+`write(2)` (`GPPConnection.descriptor(_:onHostGone:)`, which `standardOutput()` uses). The first write that finds the
+reader gone (`EPIPE` or a closed descriptor) logs one line and exits 0, and the descriptor is set not to raise SIGPIPE.
+`log(_:)` writes stderr the same way, since stderr is a pipe to the same host. Gaea 1.16.0 fixed the host's side (its
+hello timeout kills a held launch). Nothing changes in a plugin's code or manifest beyond `hello.kit.version`; plugins
+pick it up on their next rebuild, gaea-plugin-demo first. The kit's own Package.resolved moves to mlx-engine-swift 0.83.0 (mlx-swift 0.33.2), the
+engine Gaea's examples were regenerated on, so its replay of them passes again; the requirement stays `from: "0.80.0"`.
+
 ### A prompt profile's text-only tasks (0.16.0)
 
 A prompt-enhance helper's profile facts (`PluginManifest.PromptProfile`, GPP-1 §4.4) gain `textOnlyTasks`
@@ -208,6 +220,7 @@ lane. `--adapter` sends an adapter the offer ships as Gaea would, with the kind,
 | `memory` | `engine.workerMemoryReport()`, unchanged: on `memory.query`, and unprompted after `prepared`, `unloaded` and a run's end |
 | storage | `context.storage.get/put/delete/query`: worker requests matched to the host's replies |
 | `shutdown`, end of stdin | Cancels a run in flight, then exits 0 |
+| host gone | A write that finds the host's pipe broken (`EPIPE`, a closed descriptor) logs one line and exits 0, never raising |
 | anything else | `protocol` errors for lines that aren't JSON or aren't a host message. `invalid_request` for a missing or unknown field, as the closed schema says |
 
 Per-job progress uses the `RunProgress` sink rather than `RunMonitor.events()`. The engine documents the sink as the
